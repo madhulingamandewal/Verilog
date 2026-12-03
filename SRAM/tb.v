@@ -1,5 +1,5 @@
 
-module sram_8x8_tb;
+module testbench;
 
     reg clk, rst, we, re;
     reg [2:0] addr;
@@ -16,11 +16,13 @@ module sram_8x8_tb;
         .data_out(data_out)
     );
 
-    // Clock generation
     always #5 clk = ~clk;
 
     initial
     begin
+        $dumpfile("dump.vcd");
+        $dumpvars(0, testbench);
+
         clk = 0;
         rst = 1;
         we = 0;
@@ -28,11 +30,11 @@ module sram_8x8_tb;
         addr = 0;
         data_in = 0;
 
-        // Reset operation
+        // RESET
         #10;
         rst = 0;
 
-        // WRITE operation
+        // WRITE
         we = 1;
         addr = 3'b000;
         data_in = 8'hA5;
@@ -48,34 +50,30 @@ module sram_8x8_tb;
         #10;
         we = 0;
 
-        // READ operation
+        // READ
         re = 1;
         addr = 3'b000;
-
         #10;
         $display("Address=%b Data=%h", addr, data_out);
 
         addr = 3'b001;
-
         #10;
         $display("Address=%b Data=%h", addr, data_out);
 
         addr = 3'b010;
-
         #10;
         $display("Address=%b Data=%h", addr, data_out);
 
-        // Reset again
+        // RESET AGAIN
         re = 0;
         rst = 1;
-
         #10;
-        $display("After Reset: Data_out=%h",
-                  data_out);
+
+        $display("After Reset: Data_out=%h", data_out);
 
         rst = 0;
-
         #10;
+
         $finish;
     end
 
